@@ -44,6 +44,74 @@
                  alt="Credit decision tree: the root asks if the credit score is above 700; if yes, it asks if the debt is below 25,000 (yes approves, no rejects); if no, it asks if the income is above 85,000 (yes maybe approves, no rejects)">
           </p>
           <p class="texto-suave">Print 2: decision tree for credit approval, with root, internal and leaf nodes.</p>
+
+          <h2>Formulas</h2>
+<pre><code>information gain = parentEntropy - sum of childWeight . childEntropy
+
+entropy = sum of probability . log2 of the probability</code></pre>
+
+          <p>
+            So, based on this, we filled in this data (done by Claude because it's a lot of
+            data haha):
+          </p>
+
+          <h3>1. Parent entropy (all receivables)</h3>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead>
+                <tr><th>Class</th><th>Receivables</th><th>Probability (p)</th><th>&minus;p &middot; log2 p</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Problem</td><td>1,936</td><td>0.0344</td><td>0.1671</td></tr>
+                <tr><td>No problem</td><td>54,416</td><td>0.9656</td><td>0.0487</td></tr>
+                <tr><td><strong>Parent entropy</strong></td><td><strong>56,352</strong></td><td></td><td><strong>0.2158</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>2. Children of the question &ldquo;has the debtor had a problem before?&rdquo;</h3>
+          <p>
+            The history counts the previous receivables of the same debtor that already had an
+            outcome on the assignment date.
+          </p>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead>
+                <tr><th>Child</th><th>Receivables</th><th>Problems</th><th>p (problem)</th><th>Entropy</th><th>Weight (receivables &divide; 56,352)</th><th>Weight &middot; entropy</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Already had a problem</td><td>2,940</td><td>656</td><td>0.2231</td><td>0.7658</td><td>0.0522</td><td>0.0400</td></tr>
+                <tr><td>No history</td><td>21,793</td><td>834</td><td>0.0383</td><td>0.2343</td><td>0.3867</td><td>0.0906</td></tr>
+                <tr><td>History without problem</td><td>31,619</td><td>446</td><td>0.0141</td><td>0.1069</td><td>0.5611</td><td>0.0600</td></tr>
+                <tr><td><strong>Sum</strong></td><td><strong>56,352</strong></td><td><strong>1,936</strong></td><td></td><td></td><td><strong>1.0000</strong></td><td><strong>0.1906</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The entropy of each child uses the same formula as the parent. For example, for
+            &ldquo;already had a problem&rdquo;:
+            <code>&minus;(0.2231 &middot; log2 0.2231 + 0.7769 &middot; log2 0.7769) = 0.7658</code>.
+          </p>
+
+          <h3>3. Information gain</h3>
+<pre><code>0.2158 &minus; 0.1906 = 0.0252</code></pre>
+
+          <h3>4. The same calculation for other questions</h3>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead>
+                <tr><th>Question</th><th>Gain</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Has the debtor had a problem before?</td><td>0.0252</td></tr>
+                <tr><td>Debtor's region</td><td>0.0029</td></tr>
+                <tr><td>Term from assignment to due date (up to 30 / 31 to 60 / more than 60 days)</td><td>0.0008</td></tr>
+                <tr><td>Face value (up to R$ 1k / 1 to 10k / more than 10k)</td><td>0.0001</td></tr>
+                <tr><td>Assignor's history</td><td>0.0000</td></tr>
+                <tr><td>Type (<em>espécie</em>), debtor's person type</td><td>0 (every receivable is a trade receivable (<em>duplicata</em>) from a legal entity)</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <!-- ====================================================================
@@ -72,6 +140,74 @@
                  alt="Árvore de decisão de crédito: a raiz pergunta se o score de crédito é maior que 700; se sim, pergunta se a dívida é menor que 25.000 (sim aprova, não rejeita); se não, pergunta se a renda é maior que 85.000 (sim talvez aprova, não rejeita)">
           </p>
           <p class="texto-suave">Print 2: árvore de decisão para aprovação de crédito, com nó raiz, nós internos e folhas.</p>
+
+          <h2>Fórmulas</h2>
+<pre><code>ganho de informação = entropiaPai - somatório de pesoFilho . entropiaFilho
+
+entropia = somatório de probabilidade . log2 da probabilidade</code></pre>
+
+          <p>
+            Então, com base nisso, preenchemos esses dados (feito pelo Claude porque são muitos
+            dados kkkk):
+          </p>
+
+          <h3>1. Entropia do pai (todos os títulos)</h3>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead>
+                <tr><th>Classe</th><th>Títulos</th><th>Probabilidade (p)</th><th>&minus;p &middot; log2 p</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Problema</td><td>1.936</td><td>0,0344</td><td>0,1671</td></tr>
+                <tr><td>Sem problema</td><td>54.416</td><td>0,9656</td><td>0,0487</td></tr>
+                <tr><td><strong>Entropia do pai</strong></td><td><strong>56.352</strong></td><td></td><td><strong>0,2158</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>2. Filhos da pergunta &ldquo;o sacado já teve problema antes?&rdquo;</h3>
+          <p>
+            O histórico conta os títulos anteriores do mesmo sacado que já tinham desfecho no
+            dia da cessão.
+          </p>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead>
+                <tr><th>Filho</th><th>Títulos</th><th>Problemas</th><th>p (problema)</th><th>Entropia</th><th>Peso (títulos &divide; 56.352)</th><th>Peso &middot; entropia</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Já teve problema</td><td>2.940</td><td>656</td><td>0,2231</td><td>0,7658</td><td>0,0522</td><td>0,0400</td></tr>
+                <tr><td>Sem histórico</td><td>21.793</td><td>834</td><td>0,0383</td><td>0,2343</td><td>0,3867</td><td>0,0906</td></tr>
+                <tr><td>Histórico sem problema</td><td>31.619</td><td>446</td><td>0,0141</td><td>0,1069</td><td>0,5611</td><td>0,0600</td></tr>
+                <tr><td><strong>Somatório</strong></td><td><strong>56.352</strong></td><td><strong>1.936</strong></td><td></td><td></td><td><strong>1,0000</strong></td><td><strong>0,1906</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            A entropia de cada filho usa a mesma fórmula do pai. Por exemplo, para &ldquo;já teve
+            problema&rdquo;:
+            <code>&minus;(0,2231 &middot; log2 0,2231 + 0,7769 &middot; log2 0,7769) = 0,7658</code>.
+          </p>
+
+          <h3>3. Ganho de informação</h3>
+<pre><code>0,2158 &minus; 0,1906 = 0,0252</code></pre>
+
+          <h3>4. A mesma conta para outras perguntas</h3>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead>
+                <tr><th>Pergunta</th><th>Ganho</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>O sacado já teve problema antes?</td><td>0,0252</td></tr>
+                <tr><td>Região do sacado</td><td>0,0029</td></tr>
+                <tr><td>Prazo da cessão ao vencimento (até 30 / 31 a 60 / mais de 60 dias)</td><td>0,0008</td></tr>
+                <tr><td>Valor nominal (até R$ 1 mil / 1 a 10 mil / mais de 10 mil)</td><td>0,0001</td></tr>
+                <tr><td>Histórico do cedente</td><td>0,0000</td></tr>
+                <tr><td>Espécie, tipo de pessoa do sacado</td><td>0 (todo título é duplicata de pessoa jurídica)</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <hr>
