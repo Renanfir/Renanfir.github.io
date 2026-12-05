@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carregando...</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body data-raiz="../" data-slug="decision-tree-debtor-default">
+
+  <div class="layout">
+
+    <blog-barra-lateral></blog-barra-lateral>
+
+    <div class="conteudo">
+      <article class="painel">
+        <blog-post-cabecalho></blog-post-cabecalho>
+
+        <blog-filtro secoes="en:English,pt:Português"></blog-filtro>
+
+        <!-- ====================================================================
+             ENGLISH
+             ==================================================================== -->
+        <div data-secao="en" lang="en">
+
+          <h2>Theory (what I understood)</h2>
+          <p>
+            Data with previous answers are used to obtain a scatter plot with 4 quadrants that
+            show when a certain action occurred or not, making it possible to notice the
+            patterns (example print 1). With this we can notice which data are eliminatory and
+            start the creation of a decision tree, which, depending on the data, can already
+            have a ready answer; if not, it goes down one level and there are more questions
+            (example print 2).
+          </p>
+
+          <p>
+            <img src="../imagens/decision-tree-debtor-default/scatter-plot-quadrants.png"
+                 alt="Scatter plot divided into four quadrants by a vertical line at the mean of x and a horizontal line at the mean of y; most points are in the first and third quadrants">
+          </p>
+          <p class="texto-suave">Print 1: scatter plot split into four quadrants by the means of x and y.</p>
+
+          <p>
+            <img src="../imagens/decision-tree-debtor-default/credit-decision-tree.png"
+                 alt="Credit decision tree: the root asks if the credit score is above 700; if yes, it asks if the debt is below 25,000 (yes approves, no rejects); if no, it asks if the income is above 85,000 (yes maybe approves, no rejects)">
+          </p>
+          <p class="texto-suave">Print 2: decision tree for credit approval, with root, internal and leaf nodes.</p>
+        </div>
+
+        <!-- ====================================================================
+             PORTUGUES
+             ==================================================================== -->
+        <div data-secao="pt" lang="pt-BR" hidden>
+
+          <h2>Teoria (o que entendi)</h2>
+          <p>
+            São usados dados com respostas prévias para obter um gráfico de dispersão com 4
+            quadrantes que apresentam quando certa ação ocorreu ou não, podendo notar os
+            padrões (exemplo print 1). Com isso podemos notar quais dados são eliminatórios e
+            começar a criação de uma árvore de decisão, que, dependendo do dado, já pode haver
+            uma resposta pronta; caso não, ela desce um nível e existem mais perguntas (exemplo
+            print 2).
+          </p>
+
+          <p>
+            <img src="../imagens/decision-tree-debtor-default/scatter-plot-quadrants.png"
+                 alt="Gráfico de dispersão dividido em quatro quadrantes por uma linha vertical na média de x e uma linha horizontal na média de y; a maioria dos pontos está no primeiro e no terceiro quadrante">
+          </p>
+          <p class="texto-suave">Print 1: gráfico de dispersão dividido em quatro quadrantes pelas médias de x e y.</p>
+
+          <p>
+            <img src="../imagens/decision-tree-debtor-default/credit-decision-tree.png"
+                 alt="Árvore de decisão de crédito: a raiz pergunta se o score de crédito é maior que 700; se sim, pergunta se a dívida é menor que 25.000 (sim aprova, não rejeita); se não, pergunta se a renda é maior que 85.000 (sim talvez aprova, não rejeita)">
+          </p>
+          <p class="texto-suave">Print 2: árvore de decisão para aprovação de crédito, com nó raiz, nós internos e folhas.</p>
+        </div>
+
+        <hr>
+        <p class="post__voltar"><a href="../index.html">Back to the list</a></p>
+      </article>
+    </div>
+  </div>
+
+  <script src="../js/dados-posts.js"></script>
+  <script src="../js/componentes.js"></script>
+</body>
+</html>

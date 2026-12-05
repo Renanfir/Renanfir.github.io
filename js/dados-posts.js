@@ -31,6 +31,12 @@ window.CONFIGURACAO_BLOG = {
 
 window.POSTS = [
   {
+    slug: "decision-tree-debtor-default",
+    titulo: "Decision tree: predicting debtor default",
+    data: "2026-12-05",
+    secao: "Projects"
+  },
+  {
     slug: "where-good-ideas-come-from",
     titulo: "Where Good Ideas Come From",
     data: "2026-11-09",
