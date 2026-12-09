@@ -31,6 +31,54 @@ window.CONFIGURACAO_BLOG = {
 
 window.POSTS = [
   {
+    slug: "fundamentals-of-database-engineering",
+    titulo: "Fundamentals of Database Engineering",
+    data: "2026-12-09",
+    secao: "SoftwareCourses"
+  },
+  {
+    slug: "entity-framework-core-a-full-tour",
+    titulo: "Entity Framework Core - A Full Tour",
+    data: "2026-12-09",
+    secao: "SoftwareCourses"
+  },
+  {
+    slug: "multithreading-and-asynchronous-programming-in-csharp",
+    titulo: "Master Multithreading & Asynchronous Programming in C#/.NET",
+    data: "2026-12-09",
+    secao: "SoftwareCourses"
+  },
+  {
+    slug: "fidc-quota-value-calculation",
+    titulo: "FIDC: quota value calculation",
+    data: "2026-12-09",
+    secao: "FinancialCourses"
+  },
+  {
+    slug: "risks-in-fidcs",
+    titulo: "Risks in FIDCs",
+    data: "2026-12-09",
+    secao: "FinancialCourses"
+  },
+  {
+    slug: "types-of-fidcs",
+    titulo: "Types of FIDCs",
+    data: "2026-12-09",
+    secao: "FinancialCourses"
+  },
+  {
+    slug: "structuring-fidcs",
+    titulo: "Structuring FIDCs",
+    data: "2026-12-09",
+    secao: "FinancialCourses"
+  },
+  {
+    slug: "introduction-to-fidcs",
+    titulo: "Introduction to FIDCs",
+    data: "2026-12-09",
+    secao: "FinancialCourses"
+  },
+  {
     slug: "decision-tree-debtor-default",
     titulo: "Decision tree: predicting debtor default",
     data: "2026-12-05",
