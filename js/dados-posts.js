@@ -122,5 +122,7 @@ window.POSTS = [
 window.SECOES = [
   { id: "FIDC", rotulo: "FIDC" },
   { id: "Books", rotulo: "Books" },
-  { id: "Projects", rotulo: "Projects" }
+  { id: "Projects", rotulo: "Projects" },
+  { id: "FinancialCourses", rotulo: "Financial Courses" },
+  { id: "SoftwareCourses", rotulo: "Software Courses" }
 ];
