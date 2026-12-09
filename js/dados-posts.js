@@ -49,36 +49,6 @@ window.POSTS = [
     secao: "SoftwareCourses"
   },
   {
-    slug: "fidc-quota-value-calculation",
-    titulo: "FIDC: quota value calculation",
-    data: "2026-12-09",
-    secao: "FinancialCourses"
-  },
-  {
-    slug: "risks-in-fidcs",
-    titulo: "Risks in FIDCs",
-    data: "2026-12-09",
-    secao: "FinancialCourses"
-  },
-  {
-    slug: "types-of-fidcs",
-    titulo: "Types of FIDCs",
-    data: "2026-12-09",
-    secao: "FinancialCourses"
-  },
-  {
-    slug: "structuring-fidcs",
-    titulo: "Structuring FIDCs",
-    data: "2026-12-09",
-    secao: "FinancialCourses"
-  },
-  {
-    slug: "introduction-to-fidcs",
-    titulo: "Introduction to FIDCs",
-    data: "2026-12-09",
-    secao: "FinancialCourses"
-  },
-  {
     slug: "decision-tree-debtor-default",
     titulo: "Decision tree: predicting debtor default",
     data: "2026-12-05",
@@ -171,6 +141,5 @@ window.SECOES = [
   { id: "FIDC", rotulo: "FIDC" },
   { id: "Books", rotulo: "Books" },
   { id: "Projects", rotulo: "Projects" },
-  { id: "FinancialCourses", rotulo: "Financial Courses" },
   { id: "SoftwareCourses", rotulo: "Software Courses" }
 ];
