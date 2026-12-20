@@ -16,10 +16,325 @@
       <article class="painel">
         <blog-post-cabecalho></blog-post-cabecalho>
 
-        <!-- Cada modulo entra no lugar do paragrafo abaixo, no mesmo formato dos capitulos dos livros. -->
-        <p>Notes on this course will be posted here, one module at a time.</p>
+        <blog-filtro secoes="en:English,pt:Português"></blog-filtro>
 
-        <hr>
+        <!-- ====================================================================
+             ENGLISH
+             Cada modulo novo entra antes do </div> desta secao e tambem na secao
+             PORTUGUES, no mesmo formato dos capitulos dos livros (do <h2> ate o <hr>).
+             ==================================================================== -->
+        <div data-secao="en" lang="en">
+
+          <h2>ACID</h2>
+          <p class="capitulo__data">Posted on <time datetime="2026-12-20">2026-12-20</time></p>
+
+          <h3>Atomicity</h3>
+          <p>
+            When we run a query on the database (insert, update, delete) we can roll back only
+            before the commit, because everything that was executed is only in memory in the WAL
+            and nothing was really executed. That is why, when we roll back, instead of having
+            to undo everything, the only thing that happens is the cleanup of the WAL memory and
+            nothing is executed, different from when we commit, where the WAL is read and
+            everything in it is executed on the database, with no chance of rollback.
+          </p>
+          <p>
+            Another thing that can happen is that when we commit on the database (that is,
+            really apply the changes of our query) it crashes, and in this case, when the
+            database comes back, it reads the WAL, and to know what needs to be recovered there
+            are these two concepts:
+          </p>
+          <ul>
+            <li>
+              <strong>REDO:</strong> reapplies changes of transactions that were committed, but
+              whose data pages may not have been persisted.
+            </li>
+            <li>
+              <strong>UNDO:</strong> undoes changes of uncommitted transactions, when necessary.
+            </li>
+          </ul>
+          <p>
+            This also fits one of the ACID principles, which must guarantee the atomicity of the
+            data, that is, everything is executed or nothing is.
+          </p>
+
+          <h3>Isolation</h3>
+          <p>
+            When we have concurrency in operations on a database, this can be something that
+            generates many problems, for example:
+          </p>
+          <p>Supposing I have an account with a balance of 100 and I run</p>
+<pre><code>UPDATE account
+SET balance = balance - 100
+WHERE condition;</code></pre>
+          <p>
+            and at the same time another person does the same thing (a theoretical example in
+            which two people have access to the same account), that is, the balance that cannot
+            be negative (which with isolation would make the user receive an unavailable balance
+            message) will not hold and the data will become inconsistent.
+          </p>
+          <p>
+            So it is necessary for the database to do a check with
+            <code>BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ</code>, that is, it is
+            checked whether there is any change in progress that has not been completed, making
+            one be completed after the other so there is no data inconsistency.
+          </p>
+
+          <h3>Read phenomena</h3>
+          <p>
+            They are unwanted behaviors that can happen when two or more transactions happen at
+            the same time on the same data. Examples:
+          </p>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>Phenomenon</th>
+                  <th>Steps</th>
+                  <th>Problem</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Dirty read</strong></td>
+                  <td>
+                    1. Updates the value of an account from 1000 to 500 (did not commit)<br>
+                    2. Another user queried the value of the account and it shows 500
+                  </td>
+                  <td>
+                    if the first step has a rollback, the value read will be wrong, and if it is
+                    used in some operation there will be an error/data inconsistency
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Non-repeatable read</strong></td>
+                  <td>
+                    1. In the same transaction I run <code>select value from account</code> and
+                    then <code>select value from account</code> again<br>
+                    2. At the same time I commit an update changing the value to another one
+                  </td>
+                  <td>
+                    in the same transaction, the value of the selects will be different,
+                    resulting in inconsistency
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Phantom read</strong></td>
+                  <td>
+                    1. Supposing I run <code>select value from account where value &gt; 100</code>
+                    twice<br>
+                    2. And between the selects I insert a value greater than 100
+                  </td>
+                  <td>
+                    one select will return x rows and the other x+1; the problem is very similar
+                    to the non-repeatable read, but it happens with "indirect" data
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Isolation levels</h3>
+          <p>To set the isolation levels in SQL, it is necessary to use specific keywords.</p>
+          <ol>
+            <li>
+              <strong>Read uncommitted:</strong> reads all the values, even the ones that were
+              not committed, which is the default of SQL selects. This allows you to do the
+              proper handling in case this affects a process.
+            </li>
+            <li>
+              <strong>Read committed:</strong> it is exactly the opposite of uncommitted, where
+              only data that has already been committed is returned.
+            </li>
+            <li>
+              <strong>Repeatable read:</strong> it was something invented to fix the
+              non-repeatable read, which guarantees that everything returned in the same
+              transaction was not changed during the select, using a version snapshot that is
+              only yours, so even if the database has been changed, you will only see what the
+              database was at the beginning of the transaction.
+            </li>
+          </ol>
+
+          <h3>Consistency</h3>
+          <p>
+            It is basically the database's control so that the data does not end up in a way
+            that is "forbidden" or "impossible", like for example a bank account that does not
+            have the credit option and can only make debits, that is, it is not possible to make
+            transactions that exceed the user's total balance, because the user is not allowed
+            to have a bank account with a negative balance. So this control (which uses
+            isolation levels, by the way) is the consistency of a database.
+          </p>
+
+          <h3>Durability</h3>
+          <p>
+            The concept of durability is basically the database's capacity to write data after
+            a commit in a safe and durable way on an SSD or hard disk.
+          </p>
+          <p>Techniques:</p>
+          <ul>
+            <li>
+              <strong>WAL (write-ahead log):</strong> basically, before executing a commit, the
+              database writes a log of what must be executed, and after that the changes really
+              go to the database/SSD/disk. The WAL is a safety mechanism, which makes it so that
+              if the database breaks, there is always a log there that allows the changes to be
+              written after the database comes back, because they are stored in a log and are
+              not lost in case of failure.
+            </li>
+            <li>
+              <strong>Asynchronous snapshot:</strong> this makes the WAL be written while the
+              commit is done, increasing performance; however, as we said before, if the
+              database breaks, there is a chance that the WAL was not written, that is, the
+              changes were lost.
+            </li>
+            <li>
+              <strong>AOF:</strong> it is basically a Redis tool that has a functionality
+              similar to the WAL.
+            </li>
+          </ul>
+
+          <h3>Serializable x repeatable read</h3>
+          <p>
+            Basically the two have very similar concepts, where the base is the same: not
+            allowing what you see in your transaction to be affected by any other transaction.
+            However, serializable has one more mechanism, which is making the operations of
+            different transactions be done one at a time, that is, if you have two transactions
+            at the same time and both do an insert, serializable makes each of the inserts be
+            executed one at a time, keeping the integrity of the database.
+          </p>
+
+          <h3>Eventual consistency</h3>
+          <p>
+            It is something more common in NoSQL databases, where we have more than one server
+            and some value in one of the servers is changed; however, since the NoSQL database
+            prioritizes performance, the value changed in one of the servers may not be changed
+            immediately in the other servers, generating inconsistency.
+          </p>
+          <p>
+            It doesn't seem logical for someone to use this, but there are some uses where it
+            makes sense. For example, all the photos/likes/comments of Instagram are stored in a
+            database, so what difference does it make if a friend of mine commented something
+            and I don't see it right away, or if there is a difference of 10 likes on a photo?
+            It doesn't matter at all, and with that the performance of the database increases,
+            considering also that Instagram has thousands of simultaneous users.
+          </p>
+
+          <hr>
+        </div>
+
+        <!-- ====================================================================
+             PORTUGUES
+             Texto original das anotacoes, mantido como foi escrito (sem correcoes).
+             ==================================================================== -->
+        <div data-secao="pt" lang="pt-BR" hidden>
+
+          <h2>ACID</h2>
+          <p class="capitulo__data">Publicado em <time datetime="2026-12-20">2026-12-20</time></p>
+
+          <p>
+            Quando fazemos alguma query no banco (insert, update, delete) podemos dar rollback somente antes do commit, pois tudo que foi executado apenas está em memoria no WAL e nada foi executado realmente, por isso quando damos rollback, ao invés de ter que desfazer tudo, a única coisa que acontece é a limpeza da memoria WAL e nada é executado, diferente de quando damos commit, em que o WAL é lido, e tudo que tem nele é executado no banco, sem chance de rollback.
+          </p>
+          <p>
+            Outra coisa que pode acontecer é que quando fazermos um commit no banco, (ou seja, realmente aplicar as alterações da nossa query) é ele crashar, e nesse caso, quando o banco se reestabelece, ele le o WAL e para saber oque precisa ser recuperado existem esses dois conceitos:
+          </p>
+          <ul>
+            <li>REDO: reaplica alterações de transações que foram confirmadas, mas cujas páginas de dados podem não ter sido persistidas.</li>
+            <li>UNDO: desfaz alterações de transações não confirmadas, quando necessário.</li>
+          </ul>
+          <p>
+            Isso se enquadra também em um dos princípios ACID, que deve garantir atomicidade dos dados, ou seja, tudo é executado ou nada.
+          </p>
+
+          <h3>ISOLATION</h3>
+          <p>
+            Quando temos uma concorrência em operações em algum banco isso pode ser algo que gere muitos problemas, por exemplo
+          </p>
+          <p>Supondo eu eu tenha uma conta com saldo de 100 e faça</p>
+<pre><code>UPDATE conta
+SET saldo = saldo - 100,
+WHERE condition;</code></pre>
+          <p>
+            e ao mesmo tempo outra pessoa faça a mesma coisa(exemplo teórico em que duas pessoas tem acesso a mesma conta), ou seja, o saldo que não pode ser negativo(que com isolamento faria com que o usuário recebesse uma mensagem de saldo indisponível) não ocorrerá e os dados ficarão inconsistentes
+          </p>
+          <p>
+            Então é necessário que o banco faça uma verificação de BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ, ou seja, é verificado se existe alguma alteração em andamento que não foi concluída, fazendo com que uma seja concluída após a outra para não haver inconsistência de dados
+          </p>
+          <p>
+            Read Phenomena: São comportamentos indesejados que podem acontecer quando duas ou mais transações acontecem ao mesmo tempo nos mesmos dados. Exemplos:
+          </p>
+          <p>
+            1 - Dirty Read:<br>
+            1.1 - Atualiza o valor de uma conta de 1000 para 500 (não executou commit)<br>
+            1.2 - Outro usuário consultou o valor da conta e está como 500
+          </p>
+          <p>
+            O problema é que se o primeiro passo tiver um rollback, o valor lido estará errado, e se for usado em alguma operação terá um erro/inconsistência de dados
+          </p>
+          <p>
+            2 - Non-repeatable:<br>
+            2.1 - numa mesma transação eu faço select valor from conta e depois select valor from conta de novo<br>
+            2.2 - ao mesmo tempo eu dou um commit atualizando o valor pra outro
+          </p>
+          <p>
+            Na mesma transação, o valor dos selects será diferente, resultando em inconsistência
+          </p>
+          <p>
+            3 - Phantom read:<br>
+            3.1 - supondo que eu faça select valor from conta where valor &gt; 100 duas vezes<br>
+            3.2 - E no meio do select eu faça um insert de um valor maior que 100 num select virá x registros e no outro x+1
+          </p>
+          <p>
+            Ou seja, o problema é muito parecido com o non-repeatable, mas são com dados "indiretos"
+          </p>
+
+          <h3>ISOLATIONS LEVELS:</h3>
+          <p>
+            Para setar os leveis de isolamento no sql, é necessários usar Keywords específicas.
+          </p>
+          <p>
+            1 - Read uncommited: Lê todos os valores, mesmo os que não foram commitados que é o padrão dos selects sql, isso permite que você faça o tratamento adequando caso isso afete um processo
+          </p>
+          <p>
+            2 - Read committed: é exatamente o contrario do uncommitted, em que só é retornado dados que já foram commitados
+          </p>
+          <p>
+            3 -  Repeatable read: Foi algo inventado para corrigir o non-repeatable read, que garante que tudo que foi retornado na mesma transação não foi alterado durante o select, usando um snapshot de versão só sua, então mesmo que o banco tenha sido alterado, você verá apenas oque era o banco no começo da transaction
+          </p>
+
+          <h3>CONSISTENCY:</h3>
+          <p>
+            É basicamente o controle do banco de dados para que os dados não fiquem de uma forma que é "proibida" ou "impossível" como por exemplo uma conta bancária que não tem a opção de credito e pode fazer apenas débitos, ou seja, não é possível fazer transações que extrapolem o saldo total do usuário, pois não é permitido o usuário ter uma conta bancária com saldo negativo, então esse controle(que usa isolation levels por sinal) é a consistência de uma banco de dados
+          </p>
+
+          <h3>DURABILITY:</h3>
+          <p>
+            O conceito de durabilidade basicamente é a capacidade do banco de dados gravar dados após commit de maneira segura e durável os dados num ssd ou disco rígido
+          </p>
+          <p>Tecnicas:</p>
+          <p>
+            WAL(Write ahead log): Basicamente, antes de executar um commit, o banco de dados grava um log do que deve ser executado num log, e depois disso as alterações realmente vão pro banco/ssd/disco. O WAL é um mecanismo de segurança, que faz com que caso o banco quebre, sempre exista um log lá que permite que as alterações sejam gravadas após o reestabelecimento do banco, pois elas estão guardadas num log e não são perdidas em caso de falha
+          </p>
+          <p>
+            Asynchronou snapshot: Isso faz com que o WAL seja gravado enquando o commit é feito, aumentando a performance, porém como falamos anteriormente, caso o banco quebre, existe uma chance do WAL não ter sido gravado, ou seja, as alterações foram perdidas
+          </p>
+          <p>
+            AOF: é basicamente uma ferramenta do redis que tem uma funcionalidade semelhante com o WAL
+          </p>
+
+          <h3>Serializable x Repeatable read:</h3>
+          <p>
+            Basicamente os dois tem conceitos bem parecidos, em que a base é a mesma, Não permitir que oque você veja na sua transaction seja afetado por qualquer outra transaction. Porém o serializable contém um mecanismo a mais, que é fazer com que operações de diferentes transactions sejam feitas uma de cada vez, ou seja, se você tem duas transactions ao mesmo tempo e as duas fazem um insert, o serializable faz com que cada um dos inserts seja executado um de cada vez mantendo a integridade do banco.
+          </p>
+
+          <h3>Eventual consistency:</h3>
+          <p>
+            É algo mais comum em banco de dados nosql, em que quando temos mais de um servidor, e algum valor em um dos servidores é alterado, porém como o banco de dados nosql prioriza desempenho, o valor alterado em um dos servidores pode não ser alterado de maneira imediata nos outros servidores, gerando inconsistência.
+          </p>
+          <p>
+            Não parece logico alguém usar isso, porém existem alguns usos em que se faz sentido, por exemplo, todas as fotos/likes/comentários do instagram são armazenados em banco, então, que diferença faz se um colega meu comentou algo e eu não ver de imediato, ou se existe uma diferença de 10 likes em uma foto, não importa nem um pouco, e tendo isso, a performance do banco aumenta, visto também que o instagram tem milhares de usuários simultâneos.
+          </p>
+
+          <hr>
+        </div>
+
         <p class="post__voltar"><a href="../index.html">Back to the list</a></p>
       </article>
     </div>

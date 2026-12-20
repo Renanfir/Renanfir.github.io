@@ -34,6 +34,7 @@ window.POSTS = [
     slug: "fundamentals-of-database-engineering",
     titulo: "Fundamentals of Database Engineering",
     data: "2026-12-09",
+    atualizado: "2026-12-20",
     secao: "SoftwareCourses"
   },
   {
