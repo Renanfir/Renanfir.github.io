@@ -64,6 +64,7 @@ window.POSTS = [
     slug: "the-product-minded-engineer",
     titulo: "The Product-Minded Engineer",
     data: "2026-11-09",
+    atualizado: "2026-12-20",
     secao: "Books"
   },
   {
