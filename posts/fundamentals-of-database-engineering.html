@@ -217,6 +217,37 @@ WHERE condition;</code></pre>
             considering also that Instagram has thousands of simultaneous users.
           </p>
 
+          <h3>Practical example</h3>
+          <p>Here we have the creation of an account table.</p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/create-table-conta.png"
+                 alt="psql terminal creating the table conta with the columns id, nome and saldo, followed by a select that returns 0 rows">
+          </p>
+          <p>
+            Then we set autocommit off (which is the same as opening a transaction).
+          </p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/autocommit-off.png"
+                 alt="psql terminal running \set AUTOCOMMIT off, with the prompt changing to indicate an open transaction">
+          </p>
+          <p>
+            Then, with two sessions open, we do the insert in one of them and then a select,
+            which returns the values, while in the other session the data does not show up in
+            the select, because it is only inside the snapshot of session one.
+          </p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/insert-not-visible-in-other-session.png"
+                 alt="Two psql sessions side by side: the first inserts a row into conta and its select returns 1 row; the select in the second session returns 0 rows">
+          </p>
+          <p>
+            Now that we committed the insert of session 1, the select of session 2 will show it,
+            because it has effectively gone to the database.
+          </p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/commit-visible-in-other-session.png"
+                 alt="Two psql sessions side by side: the first runs commit; the select in the second session now returns the inserted row">
+          </p>
+
           <hr>
         </div>
 
@@ -330,6 +361,32 @@ WHERE condition;</code></pre>
           </p>
           <p>
             Não parece logico alguém usar isso, porém existem alguns usos em que se faz sentido, por exemplo, todas as fotos/likes/comentários do instagram são armazenados em banco, então, que diferença faz se um colega meu comentou algo e eu não ver de imediato, ou se existe uma diferença de 10 likes em uma foto, não importa nem um pouco, e tendo isso, a performance do banco aumenta, visto também que o instagram tem milhares de usuários simultâneos.
+          </p>
+
+          <h3>Exemplo pratico:</h3>
+          <p>aqui temos a criação de uma tabela de conta</p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/create-table-conta.png"
+                 alt="Terminal psql criando a tabela conta com as colunas id, nome e saldo, seguido de um select que retorna 0 linhas">
+          </p>
+          <p>depois setamos como auto commit off(que é o mesmo que abrir uma transaction)</p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/autocommit-off.png"
+                 alt="Terminal psql executando \set AUTOCOMMIT off, com o prompt mudando para indicar uma transaction aberta">
+          </p>
+          <p>
+            depois com duas sessões abertas, fazemos o insert em uma delas e depois fazemos um select, fazendo com que seja retornado os valores, ja na outra sessão os dados no select não aparecem, pois estão apenas dentro do snapshot da sessão um
+          </p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/insert-not-visible-in-other-session.png"
+                 alt="Duas sessões psql lado a lado: a primeira insere uma linha em conta e o select retorna 1 linha; o select da segunda sessão retorna 0 linhas">
+          </p>
+          <p>
+            Agora que fizemos o commita do insert da sessão 1 o select da sessão 2 irá aparecer, pois ele ja foi efetivamente para o banco de dados
+          </p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/commit-visible-in-other-session.png"
+                 alt="Duas sessões psql lado a lado: a primeira executa commit; o select da segunda sessão agora retorna a linha inserida">
           </p>
 
           <hr>
