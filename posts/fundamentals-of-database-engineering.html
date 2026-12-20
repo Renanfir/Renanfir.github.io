@@ -248,6 +248,37 @@ WHERE condition;</code></pre>
                  alt="Two psql sessions side by side: the first runs commit; the select in the second session now returns the inserted row">
           </p>
 
+          <p>Now I will present another feature/problem.</p>
+          <p>First we insert a value into the account table.</p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/insert-two-accounts.png"
+                 alt="psql terminal inserting the accounts Renan with balance 100 and Maria with balance 50, followed by a select that returns the 2 rows">
+          </p>
+          <p>Then we have the following:</p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/read-committed-sum-changes.png"
+                 alt="Two psql sessions side by side, each with an open transaction: in the first, the sum of saldo returns 150; the second inserts Joao with balance 200 and commits; back in the first, the select shows the 3 rows and the sum now returns 350">
+          </p>
+          <p>
+            We start a transaction in session 1 and a transaction in session 2, making the two
+            of them be, in theory, "isolated". Then in session 1 a sum is done on the values of
+            the account, which add up to 150. Now in session 2 an insert with commit is done on
+            the account table. In session 1 (inside the same "isolated" transaction) a select is
+            done that shows a row inserted by another transaction in the middle of session 1's
+            transaction, making the data inconsistent in case it was necessary to run the same
+            query more than once in an operation.
+          </p>
+          <p>
+            Here, the repeatable read command is used at the beginning of session 1's
+            transaction. The example is the same, but it is only a demonstration of how the
+            other session did not affect the first one, totally isolating session 1 from
+            external commits.
+          </p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/repeatable-read-isolated.png"
+                 alt="Two psql sessions side by side: the first begins with ISOLATION LEVEL REPEATABLE READ and inserts Renan; the second inserts Maria and commits; the two selects in the first session still return only Renan, and only after its own commit does the select return both rows">
+          </p>
+
           <hr>
         </div>
 
@@ -387,6 +418,28 @@ WHERE condition;</code></pre>
           <p>
             <img src="../imagens/fundamentals-of-database-engineering/commit-visible-in-other-session.png"
                  alt="Duas sessões psql lado a lado: a primeira executa commit; o select da segunda sessão agora retorna a linha inserida">
+          </p>
+
+          <p>Agora apresentarei outra funcionalidade/problema</p>
+          <p>primeiro fazemos o insert de um valor na tabela conta</p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/insert-two-accounts.png"
+                 alt="Terminal psql inserindo as contas Renan com saldo 100 e Maria com saldo 50, seguido de um select que retorna as 2 linhas">
+          </p>
+          <p>depois temos o seguinte</p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/read-committed-sum-changes.png"
+                 alt="Duas sessões psql lado a lado, cada uma com uma transaction aberta: na primeira, o sum de saldo retorna 150; a segunda insere João com saldo 200 e faz commit; de volta na primeira, o select mostra as 3 linhas e o sum passa a retornar 350">
+          </p>
+          <p>
+            Iniciamos uma transação na sessão 1, e uma transação na sessão 2 fazendo com que as duas fiquem em teoria "Isoladas".  Depois na sessão 1 é feito um sum nos valores da conta que somam 150. Agora na sessão 2 é feito um insert com commit na tabela de conta. Na sessão 1 (dentro da mesma transaction "Isolada") é feito um select que apresenta uma linha inserida em outra transação no meio da transação da 1 sessão, fazendo com que os dados sejam inconsistentes caso fosse preciso fazer mais de uma vez a mesma consulta em uma operação
+          </p>
+          <p>
+            Já aqui é usado o comanto repeatable read no inicio da transaction da sessão 1. O exemplo é o mesmo, mas é apenas uma demonstração de como a outra sessão não afetou a primeira, isolando totalmente a sessão 1 de commits externos
+          </p>
+          <p>
+            <img src="../imagens/fundamentals-of-database-engineering/repeatable-read-isolated.png"
+                 alt="Duas sessões psql lado a lado: a primeira começa com ISOLATION LEVEL REPEATABLE READ e insere Renan; a segunda insere Maria e faz commit; os dois selects da primeira sessão continuam retornando só Renan, e só depois do próprio commit o select retorna as duas linhas">
           </p>
 
           <hr>
