@@ -31,6 +31,12 @@ window.CONFIGURACAO_BLOG = {
 
 window.POSTS = [
   {
+    slug: "from-zero-to-hero-benchmarking-code-in-dotnet",
+    titulo: "From Zero to Hero: Benchmarking code in .NET",
+    data: "2026-12-23",
+    secao: "SoftwareCourses"
+  },
+  {
     slug: "fundamentals-of-database-engineering",
     titulo: "Fundamentals of Database Engineering",
     data: "2026-12-09",

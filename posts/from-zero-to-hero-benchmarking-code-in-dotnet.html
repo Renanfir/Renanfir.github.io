@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carregando...</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body data-raiz="../" data-slug="from-zero-to-hero-benchmarking-code-in-dotnet">
+
+  <div class="layout">
+
+    <blog-barra-lateral></blog-barra-lateral>
+
+    <div class="conteudo">
+      <article class="painel">
+        <blog-post-cabecalho></blog-post-cabecalho>
+
+        <blog-filtro secoes="en:English,pt:Português"></blog-filtro>
+
+        <!-- ====================================================================
+             ENGLISH
+             Cada modulo novo entra antes do </div> desta secao e tambem na secao
+             PORTUGUES, no mesmo formato dos capitulos dos livros (do <h2> ate o <hr>).
+             ==================================================================== -->
+        <div data-secao="en" lang="en">
+
+          <p>
+            Benchmarking is one of the ways to identify several performance parameters of your
+            code, such as average execution time, longest time and shortest time. In this course
+            we will use the BenchmarkDotNet library.
+          </p>
+          <p>
+            The beginning of the course was only an introduction on how to install the library,
+            the configuration and basic code. From here on I will start the notes.
+          </p>
+
+          <h2>Baseline and BenchmarkCategory</h2>
+          <p class="capitulo__data">Posted on <time datetime="2026-12-23">2026-12-23</time></p>
+
+          <h3>Baseline</h3>
+          <p>
+            Basically, the baseline takes one benchmark you created as the base of everything,
+            and all the others are compared against it, that is, all the reports returned at the
+            end of a benchmark run are based on that benchmark.
+          </p>
+          <p>Example:</p>
+<pre><code>[Benchmark(Baseline = true)]
+public int[] BubbleSort()
+{
+    return Ordenacao.BubbleSort(_dados);
+}
+
+[Benchmark]
+public int[] MergeSort()
+{
+    return Ordenacao.MergeSort(_dados);
+}</code></pre>
+
+          <h3>BenchmarkCategory</h3>
+          <p>
+            It is a way to organize multiple benchmarks into groups, to run them with this
+            command:
+          </p>
+<pre><code>dotnet run -c Release -- --anyCategories=Fast Foo</code></pre>
+          <p>It would work for my group, where I put this:</p>
+<pre><code>[BenchmarkCategory("Fast")]
+[BenchmarkCategory("Math")]
+public class SquareRootBenchmarks
+{
+    // ...
+}</code></pre>
+          <p>We can create more filters, for example:</p>
+<pre><code>[BenchmarkCategory("Fast")]
+public class SquareRootBenchmarks
+{
+    [Benchmark]
+    [BenchmarkCategory("Math")]
+    public double MathSqrt()
+    {
+        return _input.Sum(Math.Sqrt);
+    }
+
+    [Benchmark]
+    [BenchmarkCategory("Math")]
+    public double MathPow()
+    {
+        return _input.Sum(t =&gt; Math.Pow(t, 0.5));
+    }
+}</code></pre>
+          <p>
+            If I put the <code>BenchmarkCategory</code> attributes on the methods, I can use the
+            command:
+          </p>
+<pre><code>dotnet run -c Release -- --allCategories=Fast Math</code></pre>
+          <p>
+            And only the methods with the <code>Math</code> attribute inside the class with the
+            <code>Fast</code> attribute will be executed.
+          </p>
+          <p>
+            With this separation by groups, I can also define two groups inside the same class
+            and one baseline for each group, and at the end of a single run the results are
+            presented visually, each one with its own baseline.
+          </p>
+
+          <hr>
+        </div>
+
+        <!-- ====================================================================
+             PORTUGUES
+             Texto original das anotacoes, mantido como foi escrito (sem correcoes).
+             ==================================================================== -->
+        <div data-secao="pt" lang="pt-BR" hidden>
+
+          <p>
+            Benchmark é uma das formas de identificar vários parâmetros nos seus códigos no quesito performance, como tempo médio de execução, maior tempo, menor tempo. Nesse curso Utilizaremos a biblioteca BenchmarkDotnet.
+          </p>
+          <p>
+            No começo do curso foram apenas introduções de como instalar biblioteca, configurações, e código básico. Daqui pra frente começarei as anotações.
+          </p>
+
+          <h2>Baseline e BenchmarkCategory</h2>
+          <p class="capitulo__data">Publicado em <time datetime="2026-12-23">2026-12-23</time></p>
+
+          <p>
+            <strong>Baseline:</strong> Basicamente a baseline considera um benchmark que você criou como a base de tudo, e todos os outros terão ele como comparação, ou seja, todos os relatórios que são retornados ao final de uma varredura do benchmark serão com base naquele benchmark.
+          </p>
+          <p>Exemplo:</p>
+<pre><code>[Benchmark(Baseline = true)]
+public int[] BubbleSort()
+{
+    return Ordenacao.BubbleSort(_dados);
+}
+
+[Benchmark]
+public int[] MergeSort()
+{
+    return Ordenacao.MergeSort(_dados);
+}</code></pre>
+
+          <p>
+            <strong>BenchmarkCategory:</strong> É uma forma de conseguir organizar multiplos benchmarks em grupos para rodar com esse comando:
+          </p>
+<pre><code>dotnet run -c Release -- --anyCategories=Fast Foo</code></pre>
+          <p>funcionaria para o meu grupo que coloquei isso:</p>
+<pre><code>[BenchmarkCategory("Fast")]
+[BenchmarkCategory("Math")]
+public class SquareRootBenchmarks
+{
+    // ...
+}</code></pre>
+          <p>Podemos criar mais filtros, por exemplo:</p>
+<pre><code>[BenchmarkCategory("Fast")]
+public class SquareRootBenchmarks
+{
+    [Benchmark]
+    [BenchmarkCategory("Math")]
+    public double MathSqrt()
+    {
+        return _input.Sum(Math.Sqrt);
+    }
+
+    [Benchmark]
+    [BenchmarkCategory("Math")]
+    public double MathPow()
+    {
+        return _input.Sum(t =&gt; Math.Pow(t, 0.5));
+    }
+}</code></pre>
+          <p>
+            se eu colocar as notações de benchmarkCategory nas funções eu posso utilizar o comando:
+          </p>
+<pre><code>dotnet run -c Release -- --allCategories=Fast Math</code></pre>
+          <p>
+            E apenas as funções com notação math dentro da classe com notação fast serão executados
+          </p>
+          <p>
+            Fazendo essa separação por grupos, eu posso também definir dois grupos dentro da mesma classe e uma baseline para cada grupo, e ao final de uma única execução os resultados serão apresentados visualmente e cada um com a sua baseline
+          </p>
+
+          <hr>
+        </div>
+
+        <p class="post__voltar"><a href="../index.html">Back to the list</a></p>
+      </article>
+    </div>
+  </div>
+
+  <script src="../js/dados-posts.js"></script>
+  <script src="../js/componentes.js"></script>
+</body>
+</html>
